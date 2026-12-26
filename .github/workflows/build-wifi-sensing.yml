@@ -21,6 +21,33 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Configure WiFi credentials
+        env:
+          WIFI_SSID: ${{ secrets.WIFI_SSID }}
+          WIFI_PASSWORD: ${{ secrets.WIFI_PASSWORD }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import json
+          import sys
+
+          ssid = os.environ.get("WIFI_SSID", "")
+          password = os.environ.get("WIFI_PASSWORD", "")
+
+          if not ssid or not password:
+              print("ERROR: Missing WIFI_SSID or WIFI_PASSWORD secret.")
+              sys.exit(1)
+
+          path = "examples/esp-radar/wifi_sensing_demo/sdkconfig.defaults"
+
+          with open(path, "a", encoding="utf-8") as f:
+              f.write("\nCONFIG_EXAMPLE_CONNECT_WIFI=y\n")
+              f.write("CONFIG_EXAMPLE_WIFI_SSID=" + json.dumps(ssid) + "\n")
+              f.write("CONFIG_EXAMPLE_WIFI_PASSWORD=" + json.dumps(password) + "\n")
+
+          print("WiFi credentials configured.")
+          PY
+
       - name: Build ESP32 firmware
         uses: espressif/esp-idf-ci-action@v1
         with:
