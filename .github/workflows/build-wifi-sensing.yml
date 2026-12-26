@@ -1,0 +1,40 @@
+
+name: Build ESP32 WiFi Sensing
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "examples/esp-radar/wifi_sensing_demo/**"
+      - ".github/workflows/build-wifi-sensing.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Build ESP32 firmware
+        uses: espressif/esp-idf-ci-action@v1
+        with:
+          esp_idf_version: v5.5.0
+          target: esp32
+          path: examples/esp-radar/wifi_sensing_demo
+
+      - name: Save firmware files
+        uses: actions/upload-artifact@v4
+        with:
+          name: esp32-wifi-sensing
+          path: |
+            examples/esp-radar/wifi_sensing_demo/build/*.bin
+            examples/esp-radar/wifi_sensing_demo/build/bootloader/*.bin
+            examples/esp-radar/wifi_sensing_demo/build/partition_table/*.bin
+            examples/esp-radar/wifi_sensing_demo/build/flasher_args.json
+          if-no-files-found: error
